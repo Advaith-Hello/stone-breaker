@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://bqd7hl1sff5vd"]
+
+[ext_resource type="PackedScene" uid="uid://vk0dxxq7wkio" path="res://Prefabs/player.tscn" id="1_jjgbg"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bo1nx"]
+size = Vector2(1233, 133)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_y6xdh"]
+size = Vector2(37.5, 313.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5wxv7"]
+size = Vector2(37.5, 113.75)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_y5hcb"]
+size = Vector2(185.75, 31.875)
+
+[node name="Main" type="Node2D" unique_id=498888363]
+
+[node name="Player" parent="." unique_id=843130151 instance=ExtResource("1_jjgbg")]
+scale = Vector2(3, 3)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1009929411]
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1600458984]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1642390284]
+position = Vector2(-0.5, 287)
+shape = SubResource("RectangleShape2D_bo1nx")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=1424094617]
+position = Vector2(-484, 91.75)
+shape = SubResource("RectangleShape2D_y6xdh")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=576544629]
+position = Vector2(-283, 155)
+shape = SubResource("RectangleShape2D_y6xdh")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=1767559892]
+position = Vector2(192, 184)
+shape = SubResource("RectangleShape2D_5wxv7")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="StaticBody2D" unique_id=641382865]
+position = Vector2(430, 98)
+shape = SubResource("RectangleShape2D_y5hcb")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="StaticBody2D" unique_id=649911648]
+position = Vector2(1, 39)
+shape = SubResource("RectangleShape2D_y5hcb")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="StaticBody2D" unique_id=900756193]
+position = Vector2(-281, -153)
+shape = SubResource("RectangleShape2D_y5hcb")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="StaticBody2D" unique_id=1575160767]
+position = Vector2(-282, 118)
+shape = SubResource("RectangleShape2D_y5hcb")
+
+[node name="CollisionShape2D9" type="CollisionShape2D" parent="StaticBody2D" unique_id=1158795787]
+position = Vector2(403, -85)
+shape = SubResource("RectangleShape2D_y5hcb")
+
+[node name="CollisionShape2D10" type="CollisionShape2D" parent="StaticBody2D" unique_id=7963475]
+position = Vector2(119, -172)
+shape = SubResource("RectangleShape2D_y5hcb")
