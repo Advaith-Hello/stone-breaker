@@ -3,19 +3,21 @@ extends CharacterBody2D
 
 enum StateLock {
 	MOVE,
-	SLAM,
-	
+	BOUNCE,
 }
 
 @onready var raycast_m = $RayCastMiddle
 @onready var raycast_l = $RayCastLeft
 @onready var raycast_r = $RayCastRight
 
+var gravity = 2.0
+
 var move_speed =  450.0
 var air_speed  =  600.0
 
-var gravity = 2.0
+var slam_speed =  1200.0
 var jump_speed = -600.0
+var sj_speed   = -900.0
 
 var preorder_jump_timer = INF
 var coyote_jump_timer   = INF
@@ -24,10 +26,17 @@ const PREODER_JUMP_COOL = 0.2
 const COYOTE_JUMP_COOL  = 0.1
 
 var is_touching_floor = false
-var state_lock := StateLock.MOVE
+var state := StateLock.MOVE
 
 
 func _physics_process(delta: float) -> void:
+	
+	# Timers always tick
+	
+	preorder_jump_timer += delta
+	coyote_jump_timer   += delta
+	
+	# Resets coyote jump
 	
 	var curr_touching_floor = is_currently_touching_floor()
 	
@@ -36,28 +45,45 @@ func _physics_process(delta: float) -> void:
 	
 	is_touching_floor = curr_touching_floor
 	
-	preorder_jump_timer += delta
-	coyote_jump_timer   += delta
+	# Gravity
 	
-	# Add the gravity.
-	if not is_on_floor():
+	if not is_touching_floor:
 		velocity += get_gravity() * gravity * delta
 	
-	if Input.is_action_just_pressed("player_jump"):
-		preorder_jump_timer = 0.0
+	if state == StateLock.MOVE: # MOVE
 	
-	# Handle jump.
-	if (preorder_jump_timer < PREODER_JUMP_COOL and 
-		(is_touching_floor or coyote_jump_timer < COYOTE_JUMP_COOL)):
-		velocity.y = jump_speed
+		# Preorder jump sequence
+		
+		if Input.is_action_just_pressed("player_jump"):
+			preorder_jump_timer = 0.0
+		
+		if (preorder_jump_timer < PREODER_JUMP_COOL and 
+			(is_touching_floor or coyote_jump_timer < COYOTE_JUMP_COOL)):
+			velocity.y = jump_speed
+		
+		# Movement
+		
+		var direction := Input.get_axis("player_left", "player_right")
+		
+		if direction:
+			var curr_speed = move_speed if is_touching_floor else air_speed
+			velocity.x = direction * curr_speed
+		else:
+			velocity.x = move_toward(velocity.x, 0, move_speed)
+		
+		# Accept bounce
+		
+		if Input.is_action_just_pressed("player_bounce"):
+			if not is_touching_floor:
+				state = StateLock.BOUNCE
 	
-	var direction := Input.get_axis("player_left", "player_right")
-	
-	if direction:
-		var curr_speed = move_speed if is_touching_floor else air_speed
-		velocity.x = direction * curr_speed
-	else:
-		velocity.x = move_toward(velocity.x, 0, move_speed)
+	elif state == StateLock.BOUNCE: # BOUNCE
+		
+		velocity.y = max(velocity.y, slam_speed)
+		
+		if is_touching_floor:
+			state = StateLock.MOVE
+			velocity.y = sj_speed
 	
 	move_and_slide()
 
