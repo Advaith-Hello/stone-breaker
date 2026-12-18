@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 enum StateLock {
 	MOVE,
-	BOUNCE,
+	SLAM,
 }
 
 @onready var raycast_m = $RayCastMiddle
@@ -17,13 +17,17 @@ var air_speed  =  600.0
 
 var slam_speed =  1200.0
 var jump_speed = -600.0
-var sj_speed   = -900.0
+var sj_speed   = -1200.0
 
-var preorder_jump_timer = INF
 var coyote_jump_timer   = INF
+var preorder_jump_timer = INF
+var po_slam_jump_timer  = INF
+var sj_late_jump_timer  = INF
 
-const PREODER_JUMP_COOL = 0.2
 const COYOTE_JUMP_COOL  = 0.1
+const PREODER_JUMP_COOL = 0.2
+const PO_SLAM_JUMP_COOL = 0.3
+const SJ_LATE_JUMP_COOL = 0.3
 
 var is_touching_floor = false
 var state := StateLock.MOVE
@@ -35,6 +39,8 @@ func _physics_process(delta: float) -> void:
 	
 	preorder_jump_timer += delta
 	coyote_jump_timer   += delta
+	po_slam_jump_timer  += delta
+	sj_late_jump_timer  += delta
 	
 	# Resets coyote jump
 	
@@ -47,11 +53,11 @@ func _physics_process(delta: float) -> void:
 	
 	# Gravity
 	
-	if not is_touching_floor:
+	if not is_on_floor():
 		velocity += get_gravity() * gravity * delta
 	
 	if state == StateLock.MOVE: # MOVE
-	
+		
 		# Preorder jump sequence
 		
 		if Input.is_action_just_pressed("player_jump"):
@@ -59,7 +65,10 @@ func _physics_process(delta: float) -> void:
 		
 		if (preorder_jump_timer < PREODER_JUMP_COOL and 
 			(is_touching_floor or coyote_jump_timer < COYOTE_JUMP_COOL)):
-			velocity.y = jump_speed
+			if sj_late_jump_timer < SJ_LATE_JUMP_COOL:
+				velocity.y = sj_speed
+			else:
+				velocity.y = jump_speed
 		
 		# Movement
 		
@@ -73,24 +82,32 @@ func _physics_process(delta: float) -> void:
 		
 		# Accept bounce
 		
-		if Input.is_action_just_pressed("player_bounce"):
+		if Input.is_action_just_pressed("player_slam"):
 			if not is_touching_floor:
-				state = StateLock.BOUNCE
+				state = StateLock.SLAM
 	
-	elif state == StateLock.BOUNCE: # BOUNCE
+	elif state == StateLock.SLAM: # SLAM
 		
 		velocity.y = max(velocity.y, slam_speed)
 		
-		if is_touching_floor:
-			state = StateLock.MOVE
+		# Preorder jump sequence
+		
+		if Input.is_action_just_pressed("player_jump"):
+			po_slam_jump_timer = 0.0
+		
+		if po_slam_jump_timer < PO_SLAM_JUMP_COOL and is_touching_floor:
 			velocity.y = sj_speed
+			state = StateLock.MOVE
+		elif is_touching_floor:
+			sj_late_jump_timer = 0.0
+			state = StateLock.MOVE
 	
 	move_and_slide()
 
 
 func is_currently_touching_floor() -> bool:
 	return (
-		raycast_m.is_colliding() or 
-		raycast_l.is_colliding() or 
+		raycast_m.is_colliding() or
+		raycast_l.is_colliding() or
 		raycast_r.is_colliding()
 	)
