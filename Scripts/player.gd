@@ -11,7 +11,6 @@ enum StateLock {
 @onready var raycast_r = $RayCastRight
 
 var gravity = 2.0
-var coyote_snap = global_position.y
 
 var move_speed =  450.0
 var air_speed  =  600.0
@@ -49,8 +48,6 @@ func _physics_process(delta: float) -> void:
 	
 	if not curr_touching_floor and is_touching_floor:
 		coyote_jump_timer = 0.0
-	else:
-		coyote_snap = global_position.y
 	
 	is_touching_floor = curr_touching_floor
 	
@@ -68,7 +65,6 @@ func _physics_process(delta: float) -> void:
 		
 		if (preorder_jump_timer < PREODER_JUMP_COOL and 
 			(is_touching_floor or coyote_jump_timer < COYOTE_JUMP_COOL)):
-			global_position.y = coyote_snap
 			if sj_late_jump_timer < SJ_LATE_JUMP_COOL:
 				velocity.y = sj_speed
 			else:
