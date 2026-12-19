@@ -10,7 +10,8 @@ enum StateLock {
 @onready var raycast_l = $RayCastLeft
 @onready var raycast_r = $RayCastRight
 
-var gravity = 2.0
+var normal_gravity  = 2.0
+var jumping_gravity = 1.5
 
 var move_speed =  450.0
 var air_speed  =  600.0
@@ -21,8 +22,8 @@ var cj_speed   = -900.0
 var coyote_jump_timer   = INF
 var preorder_jump_timer = INF
 
-const COYOTE_JUMP_COOL  = 0.1
-const PREODER_JUMP_COOL = 0.2
+const COYOTE_JUMP_COOL  = 0.15
+const PREODER_JUMP_COOL = 0.25
 
 var is_touching_floor = false
 var state := StateLock.MOVE
@@ -47,7 +48,11 @@ func _physics_process(delta: float) -> void:
 	# Gravity
 	
 	if not is_on_floor():
-		velocity += get_gravity() * gravity * delta
+		var curr_gravity = (
+			jumping_gravity
+			if Input.is_action_pressed("player_jump")
+			else normal_gravity)
+		velocity += get_gravity() * curr_gravity * delta
 	
 	if state == StateLock.MOVE: # MOVE
 		
@@ -57,11 +62,12 @@ func _physics_process(delta: float) -> void:
 			preorder_jump_timer = 0.0
 		
 		if preorder_jump_timer < PREODER_JUMP_COOL:
-			preorder_jump_timer = INF
 			if is_touching_floor:
+				preorder_jump_timer = INF
 				velocity.y = jump_speed
 				print("Floor jump")
 			elif coyote_jump_timer < COYOTE_JUMP_COOL:
+				preorder_jump_timer = INF
 				velocity.y = cj_speed
 				print("Coyote jump")
 		
